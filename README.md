@@ -38,16 +38,16 @@ adb shell su -c 'sh /data/local/tmp/install_z8.sh /data/local/tmp/r54_z8.zip && 
 
 - GLES：`OpenGL ES 3.2 v1.r54p1-11eac0`
 - Vulkan：`v1.r54p1-11eac0`（`cmd gpu vkjson` 正常）
-- 原厂 GED 调频闭环：轻载 350MHz / STACK 219MHz，重载 950MHz（含 800 过渡），空闲 219MHz / 下电；GED `sw-vsync` 路径 `ged_dvfs_run` 60Hz 运行
+- 原厂 GED 调频闭环：轻载 350MHz / STACK 219MHz，重载 950MHz（含 800/880/610/430 过渡），空闲 219MHz / 下电；GED `sw-vsync` 路径 `ged_dvfs_run` 60Hz 运行
+- GPU 域全部 6 个可用频率（350 / 430 / 610 / 800 / 880 / 950 MHz）均通过原厂 GED 调频实际出现（分级负载扫描 FmeterFreq 实测，详见 `docs/FREQ-SWEEP.md`）；GED 提交的 STACK 档位覆盖多档中间值，PM resume 跟随 GED 最近提交档而非固定 950
 - `devfreq`：`/sys/class/devfreq/13000000.mali`，`governor=dummy`、`polling_interval=0`、219–950MHz 42 档（与原厂 r38 形态一致）
 - `/proc/mtk_mali/gpu_memory`、`/proc/mtk_mali/gpu_utilization` 可读
 - `ro.vendor.arm.*` 非 root 可读；无 CFI/panic/oops；`/sys/gmc` 由 tmpfs 遮盖
 
 ## 已知 / 未完全验证
 
-- 酷安「HDR测试」提示不支持：原厂 r38 同样如此（`hdrSdrRatio not_available`，屏幕/显示链路无 HDR 显示余量），非模块引入
-- GED 模式下 880 / 610 / 430 三个 GPU 档未逐档采样抓到（已见 350/800/950；GED 提交的 STACK 档位序列存在多档中间值）
-- 长时间稳定性、热节流触发、整局游戏、微信相机等未做专项老化验收
+- **HDR 显示**：已确认该机本身不支持酷安 HDR 测试。原厂 r38（禁用模块）实测同样提示「不支持」、全白框、`HDR/SDR比率 1.0`，`dumpsys display` 显示 `hdrSdrRatio not_available`；面板/HWC 只上报 HDR 解码类型（HDR10/HDR10+/HLG），`maxLuminance=500=maxAverageLuminance`，没有 HDR 显示亮度余量。属机器/ROM 限制，与模块无关。
+- GED 提交的 STACK 索引覆盖多档中间值，6 个 GPU 工作 OPP 已全部实测到达；长时间稳定性、热节流触发、整局游戏、微信相机等未做专项老化验收
 
 ## 构建与 CI
 
